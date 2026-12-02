@@ -68,6 +68,15 @@ function main(): void {
   if (wordCount > 20) {
     throw new Error(`line must be at most 20 words, got ${wordCount}`);
   }
+  // Whitespace hygiene: a one-line text entry must not carry leading or
+  // trailing whitespace, or doubled spaces a judge would read as a typo.
+  // (The builder's first pass only checked length and line breaks.)
+  if (LINE !== LINE.trim()) {
+    throw new Error("line must not have leading or trailing whitespace");
+  }
+  if (/ {2,}/.test(LINE)) {
+    throw new Error("line must not contain doubled spaces");
+  }
   const lower = LINE.toLowerCase();
   for (const phrase of BLOCKED_PHRASES) {
     if (lower.includes(phrase)) {
